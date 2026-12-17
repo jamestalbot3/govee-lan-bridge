@@ -1,0 +1,35 @@
+name: Govee LAN Bridge
+version: 2.1.0
+slug: govee_lan_bridge
+description: Local LAN per-section and per-segment MQTT bridge for Govee lights (H60B0, H8072, H6088, H61E0, H612D)
+url: https://github.com/jamestalbot3/govee-lan-bridge
+arch:
+  - aarch64
+  - amd64
+init: true
+startup: application
+boot: auto
+host_network: true
+hassio_api: true
+services:
+  - mqtt:want
+options:
+  govee2mqtt_url: "http://127.0.0.1:8056"
+  mqtt_host: ""
+  mqtt_port: 1883
+  mqtt_username: ""
+  mqtt_password: ""
+  discovery_prefix: "homeassistant"
+  discovery_interval: 600
+  batch_window: 0.15
+  max_frames_per_packet: 12
+schema:
+  govee2mqtt_url: str
+  mqtt_host: str?
+  mqtt_port: int?
+  mqtt_username: str?
+  mqtt_password: password?
+  discovery_prefix: str
+  discovery_interval: int(30,86400)
+  batch_window: float(0.05,2.0)
+  max_frames_per_packet: int(1,24)

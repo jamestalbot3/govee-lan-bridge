@@ -184,6 +184,25 @@ check("H612D: 21 entities, 3-byte mask", len(x.entities()) == 21 and x.width == 
 sent = cmd(x, "segment_20", {"state": "ON", "color": {"r": 0, "g": 255, "b": 0}})
 check("H612D segment 20 uses the third mask byte", any(f.startswith("33 05 15 01 00 ff 00 00 00 00 00 00 00 00 08") for f in sent), sent)
 
+# H8072 RGBICWW Floor Lamp (8 segments, 2200K–6500K)
+h8 = dev_of(
+    B.SegmentDevice,
+    segments=B.PROFILES["H8072"]["segments"],
+    min_kelvin=B.PROFILES["H8072"]["min_kelvin"],
+    max_kelvin=B.PROFILES["H8072"]["max_kelvin"],
+)
+check("H8072: 9 entities, 1-byte mask, 2200–6500K", len(h8.entities()) == 9 and h8.width == 1 and h8.all == 0xFF and h8.min_k == 2200 and h8.max_k == 6500)
+h8.discover()
+h8_cfgs = [p for t, p in h8.mqtt.pub if t.endswith("/config")]
+check("H8072 discovery advertises min_kelvin=2200", all(c["min_kelvin"] == 2200 and c["max_kelvin"] == 6500 for c in h8_cfgs))
+h8.lamp.cmds.clear()
+cmd(h8, "lamp", {"state": "ON", "color_temp": 2200})
+check("H8072 whole-lamp 2200K allowed via colorwc", ("colorwc", {"color": {"r": 0, "g": 0, "b": 0}, "colorTemInKelvin": 2200}) in h8.lamp.cmds, h8.lamp.cmds)
+sent = cmd(h8, "segment_8", {"state": "ON", "color_temp": 2200})
+check("H8072 segment 8 2200K uses 0x0898 and mask 0x80", any(f.startswith("33 05 15 01 00 00 00 08 98 00 00 00 80") for f in sent), sent)
+sent = cmd(h8, "segment_1", {"state": "ON", "color_temp": 1500})
+check("H8072 segment clamps below 2200K to 2200K", any(f.startswith("33 05 15 01 00 00 00 08 98 00 00 00 01") for f in sent), sent)
+
 # ---------------------------------------------------------------- inventory / devices.toml
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "devices.toml")

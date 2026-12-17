@@ -19,6 +19,7 @@ so new lights show up on their own, and the bridge can keep running from that fi
 | **H6088** RGBIC Cube Wall Sconces | `segments` (6) | whole lamp; one light per cube |
 | **H61E0** LED Strip Light M1 | `segments` (15) | whole lamp; one light per segment |
 | **H612D** 49.2 ft RGBICW LED Strip Light | `segments` (20) | whole lamp; one light per segment |
+| **H8072** RGBICWW Floor Lamp | `segments` (8, 2200–6500 K) | whole lamp; one light per segment |
 
 Other lights using the same command families can be added in the config file without code changes
 (see [Adding a light](#adding-a-light)).
